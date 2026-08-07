@@ -17,11 +17,10 @@ void teardown(void) {
   delete_cpu(cpu);
 }
 
-
 START_TEST(test_mem_addresses_on_same_page_check) {
   // Arrange
-  uint16_t a = 0x00FD;
-  uint16_t b = 0x00ED;
+  uint16_t a = 0x0F0D;
+  uint16_t b = 0x0E0D;
 
   // Act
   bool res = mem_addresses_on_same_page(a, b);
@@ -30,8 +29,8 @@ START_TEST(test_mem_addresses_on_same_page_check) {
   ck_assert(res == false);
 
   // Arrange
-  a = 0x00E2;
-  b = 0x00E5;
+  a = 0x0FE2;
+  b = 0x0FE5;
 
   // Act
   res = mem_addresses_on_same_page(a, b);
