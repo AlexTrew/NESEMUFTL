@@ -500,42 +500,42 @@ CpuInstructionResult ROL_(CpuState *cpu, CpuAddrMode addr_mode) {
     new_value+=1;
 
   *target_address = new_value;
+
   set_status_flag(cpu, C, old_value & 0x80);
+  set_status_flag(cpu, Z, cpu->a == 0);
+  set_status_flag(cpu, N, new_value & 0x40);
   
  CpuInstructionResult res = {.pc_offset=0, .additional_cpu_cycles=addr_mode_data.additional_cycles};
   return res;
 };
 
 CpuInstructionResult ROR_(CpuState* cpu, CpuAddrMode addr_mode){
-  assert(false);
   CpuAddressingModeResult addr_mode_data = addr_mode_lookup[addr_mode](cpu);
-  /*
+
+  uint8_t old_value;
+  uint8_t* target_address;
 
   if (addr_mode == ACCUM) {
-    uint8_t new_value = cpu->a >> 1;
-    set_status_flag(cpu, C, cpu->a & 0x40);
-
-    if (get_status_flag(cpu, C))
-      new_value+=1;
-
-    cpu->a = new_value;
+    old_value = cpu->a;
+    target_address = &cpu->a;
   } else {
-    uint8_t old_value = read_memory(cpu, addr_mode_data.operand_address);
-    set_status_flag(cpu, C, old_value & 0x40);
-
-    uint8_t new_value = old_value >> 1;
-    if (get_status_flag(cpu, C))
-      new_value+=1;
-
-    write_memory(cpu, addr_mode_data.operand_address);
+    old_value = read_memory(cpu, addr_mode_data.operand_address);
+    target_address = &cpu->bus[addr_mode_data.operand_address];
   }    
+
+  uint8_t new_value = 1 >> old_value;
+
+  if (get_status_flag(cpu, C))
+    new_value &= 0x40;
+
+  *target_address = new_value;
+
+  set_status_flag(cpu, C, old_value & 0x01);
+  set_status_flag(cpu, Z, cpu->a == 0);
+  set_status_flag(cpu, N, new_value & 0x40);
   
-
-
-  */
   CpuInstructionResult res = {.pc_offset=0, .additional_cpu_cycles=addr_mode_data.additional_cycles};
   return res;
-
 };
 
 CpuInstructionResult RTI_(CpuState* cpu, CpuAddrMode addr_mode){assert(false); /* not implemented */};

@@ -276,23 +276,46 @@ START_TEST(test_ROL_ZP) {
 }
 END_TEST
 
+START_TEST(test_ROR_ZP) {
+  // Arrange
+
+  uint16_t target_mem_location = 0xD1;
+
+  cpu->pc = 0x00E0;
+  bus[0x00E1] = 0xD1;
+  bus[0x00D1] = 1; // 0010
+
+  // Act
+  ROR_(cpu, ZP);
+
+  // Assert
+  uint16_t expected = 0; // 0100
+
+  ck_assert_msg(bus[target_mem_location] == expected, "result %#06x != expected %#06x", bus[target_mem_location], expected);
+  ck_assert_msg(get_status_flag(cpu, C) == 1, "result %#06x != expected %#06x", get_status_flag(cpu, C), 1);
+  
+}
+END_TEST
+
+
 Suite* create_instruction_case(Suite* s){
   TCase* tc = tcase_create("Instruction tests");
 
   tcase_add_checked_fixture(tc, setup, teardown);
-  /* tcase_add_test(tc, test_stack_push); */
-  /* tcase_add_test(tc, test_stack_pop); */
-  /* tcase_add_test(tc, test_mem_addresses_on_same_page_check); */
-  /* tcase_add_test(tc, test_bcc_instruction_same_page); */
-  /* tcase_add_test(tc, test_bcc_instruction_different_page); */
-  /* tcase_add_test(tc, test_absolute_adc_instruction); */
-  /* tcase_add_test(tc, test_absolute_adc_instruction_with_overflow); */
-  /* tcase_add_test(tc, test_absolute_sbc_instruction_with_carry); */
-  /* tcase_add_test(tc, test_absolute_sbc_instruction_no_carry); */
-  // tcase_add_test(tc,test_immediate_and_instruction);
-  // tcase_add_test(tc,test_jump_absolute);
+  tcase_add_test(tc, test_stack_push);
+  tcase_add_test(tc, test_stack_pop);
+  tcase_add_test(tc, test_mem_addresses_on_same_page_check);
+  tcase_add_test(tc, test_bcc_instruction_same_page);
+  tcase_add_test(tc, test_bcc_instruction_different_page);
+  tcase_add_test(tc, test_absolute_adc_instruction);
+  tcase_add_test(tc, test_absolute_adc_instruction_with_overflow);
+  tcase_add_test(tc, test_absolute_sbc_instruction_with_carry);
+  tcase_add_test(tc, test_absolute_sbc_instruction_no_carry);
+  tcase_add_test(tc,test_immediate_and_instruction);
+  tcase_add_test(tc,test_jump_absolute);
   tcase_add_test(tc, test_jump_indirect);
   tcase_add_test(tc, test_ROL_ZP);
+  tcase_add_test(tc, test_ROR_ZP);
 
   suite_add_tcase(s, tc);
 
